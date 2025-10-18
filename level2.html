@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>SDGs性別平權 - 第二關</title>
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    background: linear-gradient(#f1f8e9, #ffffff);
+    font-family: "Microsoft JhengHei", sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  h1 {
+    margin-top: 20px;
+    font-size: 28px;
+    color: #333;
+  }
+
+  #gameArea {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    margin-top: 40px;
+    gap: 80px;
+    flex-wrap: wrap;
+  }
+
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .card {
+    width: 260px;
+    min-height: 60px;
+    background: #fff8e1;
+    border: 2px solid #fbc02d;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    font-size: 18px;
+    cursor: grab;
+    box-shadow: 0 3px 5px rgba(0,0,0,0.2);
+    transition: background 0.3s, transform 0.2s;
+  }
+
+  .card:hover {
+    transform: scale(1.05);
+  }
+
+  .dropZone {
+    width: 260px;
+    min-height: 60px;
+    background: #e3f2fd;
+    border: 2px dashed #64b5f6;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    font-size: 18px;
+    box-shadow: 0 3px 5px rgba(0,0,0,0.2);
+    transition: background 0.3s;
+  }
+
+  .matched {
+    background: #c8e6c9 !important;
+    border-color: #4caf50 !important;
+    color: #2e7d32;
+    cursor: default;
+  }
+
+  #endScreen {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(255,255,255,0.95);
+    padding: 30px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 0 15px rgba(0,0,0,0.5);
+  }
+
+  #endScreen button {
+    margin-top: 15px;
+    margin-left: 10px;
+    padding: 10px 20px;
+    font-size: 18px;
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    background-color: #2196F3;
+    color: white;
+  }
+
+  #endScreen button:hover {
+    background-color: #0b7dda;
+  }
+</style>
+</head>
+<body>
+  <h1>第二關：觀念配對挑戰 🧩</h1>
+
+  <div id="gameArea">
+    <div class="column" id="leftColumn"></div>
+    <div class="column" id="rightColumn"></div>
+  </div>
+
+  <!-- 結束畫面 -->
+  <div id="endScreen">
+    <h2 id="endMessage"></h2>
+  </div>
+
+  <script>
+    const questions = [
+      { id: 1, wrong: "女生不適合當科學家", right: "每個人都能追求任何職業" },
+      { id: 2, wrong: "家事是女生的責任", right: "家事應該共同分擔" },
+      { id: 3, wrong: "男生哭會被笑", right: "情緒表達不分性別" },
+      { id: 4, wrong: "女性應該薪水較少", right: "薪資應該依能力與貢獻決定" },
+      { id: 5, wrong: "男生不需要學做飯", right: "生活技能人人都該學習" },
+    ];
+
+    const leftCol = document.getElementById("leftColumn");
+    const rightCol = document.getElementById("rightColumn");
+    const endScreen = document.getElementById("endScreen");
+    const endMessage = document.getElementById("endMessage");
+
+    let correctCount = 0;
+
+    // 打亂陣列順序
+    function shuffle(array) {
+      return array.sort(() => Math.random() - 0.5);
+    }
+
+    function initGame() {
+      const leftSet = shuffle([...questions]);
+      const rightSet = shuffle([...questions]);
+
+      leftSet.forEach(q => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.textContent = q.wrong;
+        card.dataset.id = q.id;
+        card.setAttribute("draggable", true);
+        addDragEvents(card);
+        leftCol.appendChild(card);
+      });
+
+      rightSet.forEach(q => {
+        const zone = document.createElement("div");
+        zone.className = "dropZone";
+        zone.textContent = q.right;
+        zone.dataset.id = q.id;
+        addDropEvents(zone);
+        rightCol.appendChild(zone);
+      });
+    }
+
+    function addDragEvents(el) {
+      el.addEventListener("dragstart", e => {
+        e.dataTransfer.setData("id", e.target.dataset.id);
+        e.target.style.opacity = "0.5";
+      });
+      el.addEventListener("dragend", e => {
+        e.target.style.opacity = "1";
+      });
+    }
+
+    function addDropEvents(el) {
+      el.addEventListener("dragover", e => e.preventDefault());
+      el.addEventListener("drop", e => {
+        e.preventDefault();
+        const dragId = e.dataTransfer.getData("id");
+        const dropId = e.target.dataset.id;
+
+        if (dragId === dropId && !e.target.classList.contains("matched")) {
+          e.target.classList.add("matched");
+          e.target.textContent = "✅ " + e.target.textContent;
+
+          // 移除拖曳卡片
+          const card = document.querySelector(`.card[data-id="${dragId}"]`);
+          card.classList.add("matched");
+          card.textContent = "✅ " + card.textContent;
+          card.setAttribute("draggable", false);
+
+          correctCount++;
+          if (correctCount === questions.length) showEndScreen();
+        } else {
+          e.target.style.background = "#ffcdd2";
+          setTimeout(() => e.target.style.background = "#e3f2fd", 500);
+        }
+      });
+    }
+
+    // ✅ 你提供的版本：完成後2秒跳轉到證書頁面
+    function showEndScreen() {
+      endScreen.style.display = "block";
+      endMessage.textContent = "🎉 恭喜！你完成了所有正確配對，展現出性別平權的正確觀念！";
+
+      // 延遲2秒後跳轉到證書頁面
+      setTimeout(() => {
+        window.location.href = "certificate.html";
+      }, 2000);
+    }
+
+    initGame();
+  </script>
+</body>
+</html>

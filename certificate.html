@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>SDGs 性別平權小達人 - 學習證書</title>
+<style>
+  body {
+    font-family: "Microsoft JhengHei", sans-serif;
+    background: #f1f8e9;
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .certificate {
+    width: 800px;
+    background: #fff;
+    border: 8px solid #4caf50;
+    padding: 40px;
+    text-align: center;
+    border-radius: 20px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    position: relative;
+  }
+
+  .certificate h1 {
+    color: #2e7d32;
+    font-size: 36px;
+    margin-bottom: 20px;
+  }
+
+  .certificate h2 {
+    font-size: 28px;
+    color: #333;
+    margin-bottom: 20px;
+  }
+
+  .certificate p {
+    font-size: 20px;
+    margin: 15px 0;
+    color: #555;
+  }
+
+  input {
+    font-size: 20px;
+    padding: 5px 10px;
+    border: 2px solid #4caf50;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  button {
+    background-color: #2196f3;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 20px;
+    cursor: pointer;
+    margin-top: 20px;
+  }
+
+  button:hover {
+    background-color: #0b7dda;
+  }
+
+  footer {
+    margin-top: 30px;
+    color: #888;
+  }
+
+  /* 列印版式 */
+  @media print {
+    body {
+      background: white;
+    }
+    input, button {
+      display: none;
+    }
+    footer {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="certificate">
+    <h1>🏆 SDGs 性別平權小達人 🏆</h1>
+    <h2>學習證書</h2>
+    <p>恭喜你完成了「性別平權」學習挑戰！</p>
+    <p>這份證書授予：</p>
+
+    <input type="text" id="userName" placeholder="請輸入你的姓名">
+    <p id="displayName" style="font-size:24px;font-weight:bold;"></p>
+
+    <p>表彰你在推廣「性別平權」的努力與學習精神。</p>
+    <p>願你繼續成為推動 SDGs 第5項目標的行動者 🌍</p>
+
+    <button id="printBtn">下載證書</button>
+  </div>
+
+  <footer>© 2025 SDGs 教育推廣計畫</footer>
+
+  <script>
+    const userNameInput = document.getElementById("userName");
+    const displayName = document.getElementById("displayName");
+    const printBtn = document.getElementById("printBtn");
+
+    // 監聽姓名輸入，動態更新顯示
+    userNameInput.addEventListener("input", () => {
+      displayName.textContent = userNameInput.value;
+    });
+
+    // 點擊下載（列印）
+    printBtn.addEventListener("click", () => {
+      if (userNameInput.value.trim() === "") {
+        alert("請先輸入姓名！");
+        return;
+      }
+
+      // 顯示姓名區塊
+      displayName.textContent = userNameInput.value;
+      userNameInput.style.display = "none";
+
+      // 延遲 0.5 秒後列印
+      setTimeout(() => {
+        window.print();
+        // 列印後恢復輸入框
+        userNameInput.style.display = "inline-block";
+      }, 500);
+    });
+  </script>
+</body>
+</html>
